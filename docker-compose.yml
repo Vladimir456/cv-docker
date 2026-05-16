@@ -1,0 +1,50 @@
+services:
+
+  database:
+    image: mysql:8.0
+    container_name: cv-database
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: cvdb
+      MYSQL_USER: cvuser
+      MYSQL_PASSWORD: cvpassword
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - cv_network
+
+  backend:
+    image: vhuancaq/huanca-backend:v1
+    container_name: cv-backend
+    restart: always
+    environment:
+      DB_HOST: database
+      DB_USER: cvuser
+      DB_PASSWORD: cvpassword
+      DB_NAME: cvdb
+    ports:
+      - "4000:4000"
+    depends_on:
+      - database
+    networks:
+      - cv_network
+
+  frontend:
+    image: vhuancaq/huanca-frontend:v1
+    container_name: cv-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - cv_network
+
+volumes:
+  mysql_data:
+
+networks:
+  cv_network:
